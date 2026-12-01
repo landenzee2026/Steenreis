@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Steenreis</title>
+<meta name="description" content="Digitaal bordspel aardrijkskunde havo 4: endogene en exogene krachten (subdomein C2, syllabus 7a1-7a3).">
+<style>
+:root{
+  --slate:#4F6D7A; --green:#A8C3A0; --greenbg:#EEF3F1; --blue:#00B0F0;
+  --ink:#262626; --grey:#6B6B6B; --line:#D5DDD9; --bg:#FAFBFA; --card:#FFFFFF;
+  --endo:#F3C4A6; --endoInk:#9A4A1E; --exo:#BFE0EE; --exoInk:#1F5E7A; --kring:#CFE0C9; --kringInk:#3C6236;
+  --K:#7FAF73; --V:#00A0DC; --T:#E07A2A; --good:#3E8E41; --bad:#C0392B;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.4}
+button{font:inherit;cursor:pointer}
+.top{background:var(--slate);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 22px;min-height:52px}
+.top .brand{font-weight:700;letter-spacing:.5px;font-size:20px}
+.top .sub{opacity:.85;font-size:16px}
+.top .sp{flex:1}
+.top button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:8px;padding:6px 12px;font-size:15px}
+.top button:hover{background:rgba(255,255,255,.12)}
+.band{height:18px;background:var(--green)}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:8px}
+#timer.low{background:var(--bad)}
+main{padding:20px 22px;max-width:1500px;margin:0 auto}
+h1{color:var(--slate);font-size:34px;margin:6px 0 4px}
+h2{color:var(--slate);font-size:24px;margin:0 0 10px}
+.muted{color:var(--grey)}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px}
+.note{background:#fff;border:2.5px solid var(--slate);border-radius:10px;padding:16px 18px;position:relative;margin-top:18px}
+.note .lbl{position:absolute;top:-14px;left:16px;background:var(--slate);color:#fff;border-radius:14px;padding:2px 14px;font-size:14px;font-weight:700}
+/* setup */
+.setup{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+.players{display:grid;gap:8px;margin:10px 0}
+.prow{display:flex;gap:8px;align-items:center}
+.prow input{flex:1;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
+.btn{border:none;border-radius:10px;padding:12px 20px;font-weight:700;font-size:18px;background:var(--slate);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--slate);border:1.5px solid var(--slate)}
+.btn.small{padding:7px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line)}
+/* game */
+.game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr);gap:20px;align-items:start}
+#board{width:100%;height:auto;display:block}
+.turn{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;color:var(--slate);margin-bottom:12px}
+.turn .dot{width:28px;height:28px}
+.levels{display:grid;gap:12px}
+.lvl{border:none;border-radius:12px;padding:14px 18px;text-align:left;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
+.lvl small{display:block;font-weight:400;font-size:15px;opacity:.95}
+.lvl .steps{font-size:30px}
+.lvl.K{background:var(--K)} .lvl.V{background:var(--V)} .lvl.T{background:var(--T)}
+.lvl:hover{filter:brightness(1.07)}
+.qcard{border-radius:14px;border:3px solid var(--slate);background:#fff;overflow:hidden}
+.qcard .head{padding:8px 14px;color:#fff;font-weight:700;display:flex;justify-content:space-between;font-size:16px}
+.qcard.K .head{background:var(--K)} .qcard.V .head{background:var(--V)} .qcard.T .head{background:var(--T)} .qcard.B .head{background:var(--slate)}
+.qcard.K{border-color:var(--K)} .qcard.V{border-color:var(--V)} .qcard.T{border-color:var(--T)}
+.qcard .q{padding:16px 16px 10px;font-size:22px;font-weight:600}
+.qcard .a{margin:0 16px 16px;padding:12px 14px;border-left:5px solid var(--blue);background:#EAF8FE;color:#035E80;font-size:19px}
+.hint{font-size:15px;color:var(--grey);margin:10px 0}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.good{background:var(--good)} .bad{background:var(--bad)}
+.flag{margin-top:10px;display:flex;gap:8px;align-items:center;font-size:16px;color:var(--slate)}
+.flag input{width:20px;height:20px}
+.msg{font-size:20px;margin:8px 0 14px}
+.big{font-size:44px;font-weight:800;color:var(--slate);text-align:center;margin:10px 0}
+.countdown{font-size:64px;font-weight:800;text-align:center;color:var(--slate);font-variant-numeric:tabular-nums}
+.forbid{color:var(--bad);font-weight:700}
+.scores{margin-top:16px;display:grid;gap:6px}
+.srow{display:flex;align-items:center;gap:8px;font-size:16px}
+.srow .bar{flex:1;height:10px;background:#EDF1EF;border-radius:6px;overflow:hidden}
+.srow .bar i{display:block;height:100%;background:var(--green)}
+.log{font-size:14px;color:var(--grey);margin-top:12px;min-height:20px}
+/* overlay */
+.ov{position:fixed;inset:0;background:rgba(38,38,38,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.ov.show{display:flex}
+.ov .box{background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:90vh;overflow:auto;padding:24px 28px}
+.ov ol li,.ov ul li{margin-bottom:6px}
+/* end */
+table{border-collapse:collapse;width:100%;font-size:17px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--slate)}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;color:#fff;font-size:13px;font-weight:700}
+.tag.K{background:var(--K)} .tag.V{background:var(--V)} .tag.T{background:var(--T)}
+.ans{color:#035E80}
+@media (max-width:980px){.game,.setup{grid-template-columns:1fr}}
+@media print{.top,.band,.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="brand">AARDRIJKSKUNDE</span><span class="sub">De Steenreis · endogene en exogene krachten</span>
+  <span class="sp"></span>
+  <span id="timer" hidden>25:00</span>
+  <button id="rulesBtn" type="button">Spelregels</button>
+  <button id="stopBtn" type="button" hidden>Stop spel</button>
+</div>
+<div class="band"></div>
+<main id="app"></main>
+
+<div class="ov" id="rules"><div class="box">
+  <h2>Spelregels: De Steenreis</h2>
+  <p>Jullie zijn allemaal een korrel gesteente. Je begint als <b>magma</b> en reist één keer door de gesteentekringloop. Wie als eerste weer in de mantel smelt, wint. Is de tijd op? Dan wint wie het verst is.</p>
+  <ol>
+    <li><b>Kies een niveau.</b> Kennen = 1 vakje, Verklaren = 2 vakjes, Toepassen = 3 vakjes.</li>
+    <li><b>Lees de vraag hardop voor.</b> Denk 10 tellen na en geef dan hardop antwoord.</li>
+    <li><b>Duim omhoog of omlaag:</b> de anderen zeggen eerst of ze het eens zijn. Daarna drukt een ander op <i>Toon antwoord</i>.</li>
+    <li><b>Beoordeel samen.</b> Goed = vooruit. Fout = blijven staan. Zijn jullie het oneens? Vink <i>Twijfel</i> aan: die vraag bespreken we straks.</li>
+    <li><b>Speciale vakjes:</b> 🎨 Teken het · 💬 Leg het uit (zonder de verboden woorden) · 🪨 1 terug · 🌊 🔥 1 vooruit · ⚡ alle anderen 1 terug. Een speciaal vakje werkt maar één keer per beurt.</li>
+    <li><b>Teken het / Leg het uit:</b> alleen de speler aan de beurt kijkt naar het begrip. Wordt het binnen 60 seconden geraden? Dan gaan de speler en de rader allebei 1 vakje vooruit.</li>
+  </ol>
+  <p class="muted">Werk op fluistertoon. De docent is de scheidsrechter bij ruzie, de antwoorden op het scherm gelden.</p>
+  <div class="row"><button class="btn" type="button" data-close>Sluiten</button></div>
+</div></div>
+
+<script>
+const DATA = {"cards": [{"id": "K1", "syl": "7a1", "q": "Wat is het verschil tussen endogene en exogene krachten?", "a": "Endogeen: krachten vanuit de aarde zelf (platenbeweging, vulkanisme, aardbevingen). Exogeen: krachten van buitenaf aan het aardoppervlak (water, ijs, wind, temperatuur, zwaartekracht)."}, {"id": "K2", "syl": "7a1", "q": "Wat is de belangrijkste kracht die platen laat bewegen?", "a": "Slab pull (trekkracht): een zware oceanische plaat duikt weg in de mantel en trekt de rest van de plaat mee."}, {"id": "K3", "syl": "7a1", "q": "Wat is ridge push?", "a": "Duwkracht vanuit de (mid-)oceanische rug: de hoge, hete rug duwt de plaat weg. Deze kracht is kleiner dan slab pull."}, {"id": "K4", "syl": "7a1", "q": "Noem de drie soorten plaatgrenzen.", "a": "Divergente plaatgrens (platen van elkaar af), convergente plaatgrens (naar elkaar toe) en transforme plaatgrens (langs elkaar)."}, {"id": "K5", "syl": "7a1", "q": "Wat is een trog?", "a": "Een diepe, langgerekte geul in de oceaanbodem op de plek waar een oceanische plaat wegduikt (subductie)."}, {"id": "K6", "syl": "7a1", "q": "Wat betekent viscositeit van magma?", "a": "De stroperigheid. Hoge viscositeit = stroperig magma. Lage viscositeit = dun vloeibaar magma."}, {"id": "K7", "syl": "7a1", "q": "Welke vulkaanvorm heeft flauwe hellingen en ontstaat uit dun vloeibare lava?", "a": "Een schildvulkaan."}, {"id": "K8", "syl": "7a1", "q": "Wat is een caldera?", "a": "Een grote ketelvormige kom. Die ontstaat als een vulkaan na een grote uitbarsting in de leeggelopen magmakamer instort."}, {"id": "K9", "syl": "7a1", "q": "Wat is een hotspot?", "a": "Een plek waar heet materiaal uit de mantel opstijgt, los van een plaatgrens. Erboven ontstaat vulkanisme, bijvoorbeeld Hawaï."}, {"id": "K10", "syl": "7a1", "q": "Met welke schaal geef je de kracht (vrijgekomen energie) van een aardbeving aan?", "a": "De momentmagnitudeschaal."}, {"id": "K11", "syl": "7a1", "q": "Wat is het verschil tussen een horst en een slenk?", "a": "Een horst is een hoog blijvend blok tussen twee breuken. Een slenk is een omlaag gezakt blok tussen twee breuken."}, {"id": "K12", "syl": "7a1", "q": "Wat is het actualiteitsprincipe?", "a": "Processen in het verleden werkten op dezelfde manier als nu. Wat je nu ziet gebeuren, kun je gebruiken om het verleden te verklaren."}, {"id": "K13", "syl": "7a2", "q": "Wat is het verschil tussen verwering en erosie?", "a": "Verwering: gesteente valt uiteen op de plek zelf. Erosie: het losse materiaal wordt weggehaald door water, ijs of wind."}, {"id": "K14", "syl": "7a2", "q": "Noem de twee hoofdvormen van verwering.", "a": "Mechanische (fysische) verwering en chemische verwering."}, {"id": "K15", "syl": "7a2", "q": "Wat is sedimentatie?", "a": "Het afzetten van meegevoerd materiaal (sediment), doordat de stroomsnelheid van water, ijs of wind afneemt."}, {"id": "K16", "syl": "7a2", "q": "Wat is een delta?", "a": "Een afzetting van sediment op de plek waar een rivier uitmondt in zee of in een meer."}, {"id": "K17", "syl": "7a2", "q": "Wat is een morene?", "a": "Een wal van ongesorteerd materiaal (van klei tot grote keien) die door een gletsjer of landijs is afgezet."}, {"id": "K18", "syl": "7a2", "q": "Wat is een puinhelling?", "a": "Een helling aan de voet van een steile rotswand, opgebouwd uit losgekomen hoekige stenen die naar beneden zijn gevallen."}, {"id": "K19", "syl": "7a2", "q": "Wat is een puinwaaier?", "a": "Een waaiervormige afzetting op de plek waar een bergbeek uit een steil dal een vlakte in stroomt."}, {"id": "K20", "syl": "7a3", "q": "Noem de drie hoofdgroepen gesteenten.", "a": "Stollingsgesteenten, sedimentgesteenten en metamorfe gesteenten."}, {"id": "K21", "syl": "7a3", "q": "Noem een stollingsgesteente dat diep in de aarde langzaam is afgekoeld.", "a": "Graniet."}, {"id": "K22", "syl": "7a3", "q": "Welk gesteente ontstaat als kalksteen onder hoge druk en temperatuur verandert?", "a": "Marmer (een metamorf gesteente)."}, {"id": "K23", "syl": "7a3", "q": "Welke twee kringlopen werken samen bij het ontstaan van nieuw gesteente en nieuw reliëf?", "a": "De gesteentekringloop en de hydrologische kringloop (waterkringloop)."}, {"id": "K24", "syl": "7a3", "q": "Welke processen bouwen het reliëf vooral op, en welke breken het vooral af?", "a": "Endogene processen bouwen vooral op. Exogene processen breken vooral af."}, {"id": "V1", "syl": "7a1", "q": "Waarom zijn uitbarstingen bij een subductiezone vaak explosief?", "a": "Het magma is stroperig (hoge viscositeit) en bevat veel gas. Het gas kan moeilijk ontsnappen, de druk loopt op en komt in één keer vrij."}, {"id": "V2", "syl": "7a1", "q": "Waarom zijn uitbarstingen bij een mid-oceanische rug meestal effusief (rustig)?", "a": "Het magma is dun vloeibaar (lage viscositeit) en bevat weinig gas. Het gas ontsnapt makkelijk, dus de druk loopt niet hoog op."}, {"id": "V3", "syl": "7a1", "q": "Waarom duikt bij een botsing tussen oceanische en continentale korst altijd de oceanische plaat onder?", "a": "Oceanische korst is zwaarder (dichter) dan continentale korst. De zwaarste plaat zakt weg."}, {"id": "V4", "syl": "7a1", "q": "Waarom liggen er in de Himalaya (bijna) geen vulkanen?", "a": "Daar botsen twee continentale platen. Er duikt geen oceanische plaat weg, er komt geen water vrij en er ontstaat (bijna) geen magma."}, {"id": "V5", "syl": "7a1", "q": "Leg uit hoe een plooiingsgebergte ontstaat.", "a": "Platen bewegen naar elkaar toe (compressie). De gesteentelagen worden in elkaar gedrukt, geplooid en omhoog geduwd."}, {"id": "V6", "syl": "7a1", "q": "Waardoor ontstaan aardbevingen bij een transforme plaatgrens?", "a": "De platen schuiven langs elkaar, haken achter elkaar vast en bouwen spanning op. Die spanning schiet plotseling los: een aardbeving."}, {"id": "V7", "syl": "7a1", "q": "Leg uit hoe een tsunami ontstaat.", "a": "Bij een zeebeving verschuift de zeebodem plotseling. Het water erboven wordt mee omhoog of omlaag geduwd. Zo ontstaat een golf die bij de kust hoog oploopt."}, {"id": "V8", "syl": "7a1", "q": "Waarom ligt de oudste oceaanbodem het verst van de mid-oceanische rug?", "a": "Nieuwe oceaanbodem ontstaat bij de rug en schuift daarna steeds verder weg. Hoe verder van de rug, hoe ouder de bodem."}, {"id": "V9", "syl": "7a1", "q": "Waarom bewegen platen met een subductiezone aan de rand sneller dan platen zonder?", "a": "Bij subductie werkt slab pull, de sterkste kracht: de wegzakkende plaat trekt de rest mee. Zonder subductie werkt vooral ridge push, en die is zwakker."}, {"id": "V10", "syl": "7a1", "q": "Waarom ontstaan horsten en slenken bij rek in de aardkorst?", "a": "De korst wordt uit elkaar getrokken en breekt langs breuken. Sommige blokken zakken omlaag (slenk), andere blijven hoog liggen (horst)."}, {"id": "V11", "syl": "7a1", "q": "Een rij vulkaaneilanden boven een hotspot wordt steeds ouder naarmate je verder van de hotspot komt. Leg uit.", "a": "De hotspot ligt (bijna) stil, de plaat schuift eroverheen. Elk eiland wordt van de hotspot weggevoerd en dooft uit; boven de hotspot ontstaat een nieuw eiland."}, {"id": "V12", "syl": "7a1", "q": "Waarom ontstaat bij subductie magma, terwijl de mantel daar niet extra heet is?", "a": "Uit de wegduikende plaat komt water vrij. Daardoor smelt het gesteente in de mantel al bij een lagere temperatuur."}, {"id": "V13", "syl": "7a2", "q": "Waarom overheerst in een tropisch regenwoudklimaat chemische verwering?", "a": "Het is er warm en nat. Chemische reacties gaan sneller bij hoge temperaturen en veel water."}, {"id": "V14", "syl": "7a2", "q": "Leg uit hoe vorstverwering (een vorm van mechanische verwering) werkt.", "a": "Water in spleten bevriest en zet uit. Het ijs duwt de spleet verder open. Door steeds vriezen en dooien breekt het gesteente in stukken."}, {"id": "V15", "syl": "7a2", "q": "Waarom is mechanische verwering in een woestijn belangrijker dan chemische verwering?", "a": "Er zijn grote temperatuurverschillen tussen dag en nacht: gesteente zet uit en krimpt en valt uiteen. Er is weinig water, dus chemische verwering gaat langzaam."}, {"id": "V16", "syl": "7a2", "q": "Waarom ligt grind vooral in de bovenloop van een rivier en klei vooral bij de monding?", "a": "In de bovenloop is de stroomsnelheid hoog: alleen grof materiaal blijft liggen. Richting de monding neemt de stroomsnelheid af en bezinkt ook fijn materiaal."}, {"id": "V17", "syl": "7a2", "q": "Waarom is een morene ongesorteerd en een rivierafzetting gesorteerd?", "a": "IJs vervoert grote en kleine stukken tegelijk en laat alles samen achter. Water zet materiaal af naar korrelgrootte, afhankelijk van de stroomsnelheid."}, {"id": "V18", "syl": "7a2", "q": "Waarom ontstaat een delta juist bij de monding van een rivier?", "a": "In zee of in een meer valt de stroomsnelheid weg. Het sediment bezinkt, sneller dan golven en stroming het kunnen weghalen."}, {"id": "V19", "syl": "7a2", "q": "Waarom ontstaan aardverschuivingen vaak na zware regenval?", "a": "Water maakt de grond zwaarder en verkleint de wrijving tussen de deeltjes. De zwaartekracht trekt de helling dan naar beneden (massabeweging)."}, {"id": "V20", "syl": "7a3", "q": "Beschrijf de route door de gesteentekringloop van graniet naar zandsteen.", "a": "Graniet verweert, het zand wordt door erosie en transport afgevoerd, daarna afgezet (sedimentatie). Onder nieuwe lagen wordt het samengeperst en verkit tot zandsteen."}, {"id": "V21", "syl": "7a3", "q": "Waarom heeft basalt kleine kristallen en graniet grote?", "a": "Basalt koelt snel af, aan of vlak onder het aardoppervlak: kristallen hebben geen tijd om te groeien. Graniet koelt langzaam af, diep in de aarde."}, {"id": "V22", "syl": "7a3", "q": "Aan welke kenmerken herken je een sedimentgesteente?", "a": "Aan gelaagdheid, aan korrels (zand, klei) en soms aan fossielen."}, {"id": "V23", "syl": "7a3", "q": "Waarom zijn oude gebergten vaak lager en ronder dan jonge gebergten?", "a": "Bij oude gebergten is de opheffing (endogeen) gestopt. Verwering en erosie (exogeen) hebben het reliëf al heel lang afgebroken."}, {"id": "V24", "syl": "7a3", "q": "Welke rol speelt de hydrologische kringloop in de gesteentekringloop?", "a": "Water zorgt voor verwering, erosie en transport van sediment naar laaggelegen gebieden en zee. Daar wordt het afgezet en kan het sedimentgesteente worden."}, {"id": "T1", "syl": "7a1", "q": "IJsland heeft veel vulkanen met rustige lavastromen, en het land wordt elk jaar een paar centimeter breder. Verklaar beide verschijnselen.", "a": "IJsland ligt op de Mid-Atlantische rug, een divergente plaatgrens (met een hotspot). De platen bewegen uit elkaar, dus het land wordt breder. Het magma is dun vloeibaar met weinig gas: effusieve erupties."}, {"id": "T2", "syl": "7a1", "q": "Voor de kust van Japan ligt een diepe trog. Japan heeft explosieve vulkanen en zware aardbevingen. Welke plaatgrens is dit? Leg het verband tussen de drie verschijnselen uit.", "a": "Convergente plaatgrens met subductie. Waar de oceanische plaat wegduikt, ligt de trog. Het vasthaken en losschieten van de platen geeft aardbevingen. Uit de plaat komt water vrij: stroperig, gasrijk magma en explosieve vulkanen."}, {"id": "T3", "syl": "7a1", "q": "In Californië is een weg door een aardbeving in twee stukken verschoven die nu een paar meter naast elkaar liggen. Er zijn daar geen actieve vulkanen. Verklaar.", "a": "Het is een transforme plaatgrens (San Andreasbreuk): de platen schuiven langs elkaar en schieten bij een aardbeving los, waardoor de weg verschuift. Er duikt geen plaat weg en er stijgt geen magma op, dus geen vulkanen."}, {"id": "T4", "syl": "7a1", "q": "Onder de Noordzee ligt een sedimentpakket van een paar kilometer dik, ver van een plaatgrens. Hoe kan dat?", "a": "De Noordzee is een bekken: een gebied dat langzaam daalt, onder andere door rek in de aardkorst. Daardoor kan er steeds opnieuw sediment op worden afgezet."}, {"id": "T5", "syl": "7a1", "q": "Hoog in een gebergte vind je gebogen gesteentelagen met fossielen van zeedieren. Beschrijf in de goede volgorde wat er gebeurd is.", "a": "1) In zee werd sediment met schelpen afgezet en werd gesteente (bijv. kalksteen). 2) Platen botsten (compressie): de lagen werden geplooid en omhoog geduwd tot plooiingsgebergte. Het actualiteitsprincipe: zeedieren leefden toen ook in zee."}, {"id": "T6", "syl": "7a1", "q": "Een vulkaan in een subductiezone barst uit. Daarna is de top verdwenen en ligt er een grote ronde kom met een meer. Hoe heet die kom en hoe is die ontstaan?", "a": "Een caldera. Bij een grote (explosieve) uitbarsting liep de magmakamer leeg. De top had geen steun meer en stortte in. Later vulde de kom zich met water."}, {"id": "T7", "syl": "7a2", "q": "Aan de voet van een steile rotswand in de Alpen, op 2500 meter hoogte, ligt een helling vol hoekige stenen. Welke landvorm is dit en welke processen spelen een rol?", "a": "Een puinhelling. Vorstverwering (vriezen en dooien) maakt stenen los. Door de zwaartekracht vallen ze naar beneden (massabeweging). Ze zijn hoekig omdat water ze niet heeft afgerond."}, {"id": "T8", "syl": "7a2", "q": "In de Sahara hebben rotsen afgeschilferde buitenlagen. In Indonesië liggen rotsen onder een dikke, rode verweerde bodem. Vergelijk en verklaar het verschil.", "a": "Sahara: droog, grote temperatuurverschillen tussen dag en nacht: mechanische verwering, de buitenlaag schilfert af. Indonesië: warm en nat: chemische verwering, die een dikke verweringslaag oplevert. Het klimaat bepaalt de verweringsvorm."}, {"id": "T9", "syl": "7a2", "q": "Na de bouw van een grote stuwdam wordt de delta bij de monding van de rivier steeds kleiner. Verklaar.", "a": "Achter de dam valt de stroomsnelheid weg: het sediment bezinkt in het stuwmeer. Er komt minder sediment bij de monding aan, terwijl de zee de delta blijft afbreken."}, {"id": "T10", "syl": "7a2", "q": "In Drenthe liggen grote keien van gesteente dat uit Scandinavië komt. Hoe zijn ze hier gekomen?", "a": "In een ijstijd schoof landijs vanuit Scandinavië naar het zuiden. Het ijs nam stenen mee en liet ze achter toen het smolt. Alleen ijs kan zulke grote stenen zo ver vervoeren."}, {"id": "T11", "syl": "7a3", "q": "Steen A is wit, heeft glinsterende kristallen en komt uit een oud gebergte. Steen B is grijs, gelaagd en zit vol schelpjes. Noem beide gesteenten en leg het verband tussen A en B uit.", "a": "A = marmer (metamorf), B = kalksteen (sedimentgesteente, met fossielen en lagen). Kalksteen verandert onder hoge druk en temperatuur, bijvoorbeeld bij gebergtevorming, in marmer."}, {"id": "T12", "syl": "7a3", "q": "Een vulkaan in de Andes is al miljoenen jaren actief en er komt steeds lava bij. Toch wordt hij nauwelijks hoger. Verklaar dit met endogene en exogene processen.", "a": "Endogene processen (vulkanisme, opheffing) bouwen de vulkaan op. Exogene processen (verwering, erosie door water en ijs, massabewegingen) breken hem tegelijk af. Opbouw en afbraak houden elkaar ongeveer in evenwicht."}], "begrippen": [{"id": "B1", "syl": "7a1", "term": "subductie", "forbid": ["wegduiken", "plaat"]}, {"id": "B2", "syl": "7a1", "term": "slab pull", "forbid": ["trekken", "zinken"]}, {"id": "B3", "syl": "7a1", "term": "horst en slenk", "forbid": ["breuk", "omhoog"]}, {"id": "B4", "syl": "7a1", "term": "stratovulkaan", "forbid": ["explosief", "laag"]}, {"id": "B5", "syl": "7a1", "term": "caldera", "forbid": ["instorten", "kom"]}, {"id": "B6", "syl": "7a1", "term": "tsunami", "forbid": ["golf", "zeebeving"]}, {"id": "B7", "syl": "7a2", "term": "mechanische verwering", "forbid": ["vorst", "kapot"]}, {"id": "B8", "syl": "7a2", "term": "delta", "forbid": ["rivier", "monding"]}, {"id": "B9", "syl": "7a2", "term": "morene", "forbid": ["gletsjer", "ijs"]}, {"id": "B10", "syl": "7a2", "term": "aardverschuiving", "forbid": ["helling", "glijden"]}, {"id": "B11", "syl": "7a3", "term": "hydrologische kringloop", "forbid": ["water", "regen"]}, {"id": "B12", "syl": "7a3", "term": "gesteentekringloop", "forbid": ["steen", "rondje"]}], "zones": [["Stollen", "endo"], ["Opheffing", "endo"], ["Verwering", "exo"], ["Erosie en transport", "exo"], ["Sedimentatie", "exo"], ["Sedimentgesteente", "kring"], ["Metamorfose", "endo"], ["Smelten", "endo"]], "specials": {"3": ["teken", "🎨", "Teken het!", "Teken een begrip. De anderen raden binnen 60 seconden."], "5": ["terug", "🪨", "Puinhelling", "Je glijdt naar beneden: 1 vakje terug."], "7": ["uitleg", "💬", "Leg het uit!", "Leg een begrip uit zonder de verboden woorden. De anderen raden binnen 60 seconden."], "8": ["vooruit", "🌊", "Snelle rivier", "De stroom neemt je mee: 1 vakje vooruit."], "10": ["teken", "🎨", "Teken het!", "Teken een begrip. De anderen raden binnen 60 seconden."], "12": ["beving", "⚡", "Aardbeving!", "Alle andere spelers gaan 1 vakje terug."], "14": ["uitleg", "💬", "Leg het uit!", "Leg een begrip uit zonder de verboden woorden. De anderen raden binnen 60 seconden."], "15": ["vooruit", "🔥", "Slab pull", "Je wordt de mantel in getrokken: 1 vakje vooruit."]}, "finish": 17, "syl": {"7a1": "7a1 Endogene krachten", "7a2": "7a2 Exogene processen", "7a3": "7a3 Interactie en kringlopen"}, "niv": {"K": ["Kennen", 1], "V": ["Verklaren", 2], "T": ["Toepassen", 3]}};
+const COLORS=["#C0392B","#2E86C1","#F1C40F","#8E44AD","#27AE60","#E67E22"];
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S=null; // speltoestand
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function draw(kind){ // trekt een kaart; stapel opnieuw schudden als hij op is
+  if(!S.decks[kind]||!S.decks[kind].length){
+    const src = kind==="B"?DATA.begrippen:DATA.cards.filter(c=>c.id[0]===kind);
+    S.decks[kind]=shuffle(src);
+  }
+  return S.decks[kind].pop();
+}
+
+/* ---------- SETUP ---------- */
+function setup(){
+  $("#stopBtn").hidden=true; $("#timer").hidden=true; clearInterval(window._tick);
+  app.innerHTML=`
+  <div class="setup">
+    <div class="panel">
+      <h1>De Steenreis</h1>
+      <p class="muted">Bordspel aardrijkskunde havo 4 · subdomein C2: endogene en exogene krachten (syllabus 7a1, 7a2, 7a3)</p>
+      <h2 style="margin-top:16px">Spelers of teams</h2>
+      <div class="row"><label for="n">Aantal:</label>
+        <select id="n">${[2,3,4,5,6].map(n=>`<option ${n===4?"selected":""}>${n}</option>`).join("")}</select>
+        <label for="mins" style="margin-left:14px">Speeltijd:</label>
+        <select id="mins">${[10,15,20,25,30,40].map(m=>`<option value="${m}" ${m===25?"selected":""}>${m} minuten</option>`).join("")}<option value="0">geen timer</option></select>
+      </div>
+      <div class="players" id="players"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="go" type="button">Start het spel</button>
+      <button class="btn ghost" type="button" onclick="openRules()">Spelregels</button></div>
+    </div>
+    <div class="panel">
+      <h2>Zo werkt het</h2>
+      <p>Je bent een korrel gesteente. Je start als <b>magma</b>, stolt, wordt opgeheven, verweert, wordt afgevoerd en afgezet, wordt sedimentgesteente, verandert onder druk en smelt weer. Wie als eerste rond is, wint.</p>
+      <p>Een goed antwoord brengt je verder: <b style="color:var(--K)">Kennen +1</b>, <b style="color:var(--V)">Verklaren +2</b>, <b style="color:var(--T)">Toepassen +3</b>. Durf jij de moeilijke vragen aan?</p>
+      <div class="note"><span class="lbl">✏️ AAN HET EIND</span>Het spel laat per speler zien hoe het ging bij 7a1, 7a2 en 7a3, en welke vragen fout of twijfel waren. Daarmee weet je wat je nog moet herhalen.</div>
+    </div>
+  </div>`;
+  const draw=()=>{const n=+$("#n").value;const old=[...document.querySelectorAll("#players input")].map(i=>i.value);
+    $("#players").innerHTML=Array.from({length:n},(_,i)=>`<div class="prow"><span class="dot" style="background:${COLORS[i]}"></span><input aria-label="Naam speler ${i+1}" maxlength="18" value="${esc(old[i]||"Speler "+(i+1))}"></div>`).join("");};
+  draw(); $("#n").onchange=draw;
+  $("#go").onclick=()=>{
+    const names=[...document.querySelectorAll("#players input")].map((i,k)=>i.value.trim()||("Speler "+(k+1)));
+    start(names,+$("#mins").value);
+  };
+}
+
+function start(names,mins){
+  S={players:names.map((n,i)=>({name:n,color:COLORS[i],pos:0,stats:{"7a1":[0,0],"7a2":[0,0],"7a3":[0,0]},bad:[],flag:[]})),
+     cur:0,decks:{},phase:"choose",card:null,lvl:null,msg:"",ended:false,endAt:mins?Date.now()+mins*60000:null,log:[]};
+  $("#stopBtn").hidden=false;
+  if(S.endAt){$("#timer").hidden=false;tick();window._tick=setInterval(tick,1000);}
+  render();
+}
+function tick(){
+  if(!S||!S.endAt||S.ended)return;
+  const left=Math.max(0,Math.round((S.endAt-Date.now())/1000));
+  $("#timer").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+  $("#timer").classList.toggle("low",left<=120);
+  if(left===0&&!S.ended){S.timeUp=true; if(S.phase==="choose") finish();}
+}
+
+/* ---------- BORD ---------- */
+function cellPos(i){ // 17 vakjes (0 = MAGMA) op een ovaal
+  const n=DATA.finish; const a=Math.PI/2 + (i/n)*2*Math.PI; // start onderaan, met de klok mee
+  return {x:560+380*Math.cos(a), y:355+250*Math.sin(a)};
+}
+function boardSVG(){
+  const n=DATA.finish; let s=`<svg id="board" viewBox="0 0 1160 700" role="img" aria-label="Speelbord De Steenreis: een rondgang door de gesteentekringloop">`;
+  s+=`<ellipse cx="560" cy="355" rx="380" ry="250" fill="none" stroke="#D5DDD9" stroke-width="54"/>`;
+  // centrum
+  s+=`<text x="560" y="275" text-anchor="middle" font-size="44" font-weight="800" fill="#4F6D7A">De Steenreis</text>`;
+  s+=`<text x="560" y="310" text-anchor="middle" font-size="19" fill="#6B6B6B">één rondje door de gesteentekringloop</text>`;
+  const leg=[["#F3C4A6","#9A4A1E","endogeen: bouwt op"],["#BFE0EE","#1F5E7A","exogeen: breekt af"],["#CFE0C9","#3C6236","nieuw gesteente"]];
+  leg.forEach((l,k)=>{const y=350+k*34;s+=`<rect x="440" y="${y-18}" width="26" height="22" rx="5" fill="${l[0]}" stroke="${l[1]}"/><text x="476" y="${y}" font-size="19" fill="${l[1]}" font-weight="600">${l[2]}</text>`;});
+  // pijl richting
+  s+=`<text x="560" y="485" text-anchor="middle" font-size="17" fill="#6B6B6B">speelrichting: met de klok mee ↻</text>`;
+  for(let i=0;i<n;i++){
+    const p=cellPos(i); let fill="#fff",ink="#4F6D7A",label="";
+    if(i===0){fill="#C0392B";ink="#fff";}
+    else{const z=DATA.zones[Math.floor((i-1)/2)];const t={endo:["#F3C4A6","#9A4A1E"],exo:["#BFE0EE","#1F5E7A"],kring:["#CFE0C9","#3C6236"]}[z[1]];fill=t[0];ink=t[1];}
+    const w=i===0?150:88,h=i===0?100:70;
+    s+=`<rect x="${p.x-w/2}" y="${p.y-h/2}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${i===0?"#7B1F15":ink}" stroke-width="2"/>`;
+    if(i===0){s+=`<text x="${p.x}" y="${p.y-24}" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">MAGMA</text><text x="${p.x}" y="${p.y-6}" text-anchor="middle" font-size="13" fill="#fff">start en finish</text>`;}
+    else{
+      const sp=DATA.specials[i];
+      s+=`<text x="${p.x-w/2+8}" y="${p.y-h/2+18}" font-size="15" font-weight="700" fill="${ink}">${i}</text>`;
+      if(sp) s+=`<text x="${p.x+4}" y="${p.y+14}" text-anchor="middle" font-size="30">${sp[1]}</text>`;
+    }
+  }
+  // zonenamen buiten de ring
+  DATA.zones.forEach((z,k)=>{const a=cellPos(1+2*k),b=cellPos(2+2*k);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    const dx=mx-560,dy=my-355,L=Math.hypot(dx,dy)||1;const ox=mx+dx/L*70,oy=my+dy/L*78;const anc=dx<-200?"end":dx>200?"start":"middle";
+    const ink={endo:"#9A4A1E",exo:"#1F5E7A",kring:"#3C6236"}[z[1]];
+    s+=`<text x="${ox}" y="${oy+6}" text-anchor="${anc}" font-size="18" font-weight="700" fill="${ink}">${k+1}. ${z[0]}</text>`;});
+  // pionnen
+  const byPos={};S.players.forEach((pl,k)=>{const c=Math.min(pl.pos,n)%n;(byPos[c]=byPos[c]||[]).push(k);});
+  Object.entries(byPos).forEach(([c,ks])=>{const p=cellPos(+c);ks.forEach((k,j)=>{
+    const off=+c===0?[[-50,24],[-30,24],[-10,24],[10,24],[30,24],[50,24]][j]:([[-20,-14],[20,-14],[-20,16],[20,16],[0,-26],[0,26]][j]||[0,0]);
+    const pl=S.players[k];const cur=k===S.cur&&!S.ended;
+    s+=`<g><circle cx="${p.x+off[0]}" cy="${p.y+off[1]+(+c===0?0:4)}" r="${+c===0?(cur?11:9):(cur?17:14)}" fill="${pl.color}" stroke="${cur?"#262626":"#fff"}" stroke-width="${cur?4:3}"/>
+    <text x="${p.x+off[0]}" y="${p.y+off[1]+(+c===0?0:4)+(+c===0?4:5)}" text-anchor="middle" font-size="${+c===0?11:14}" font-weight="800" fill="#fff">${esc(pl.name[0]||"?").toUpperCase()}</text></g>`;});});
+  return s+`</svg>`;
+}
+
+/* ---------- SPEL ---------- */
+function P(){return S.players[S.cur];}
+function scoresHTML(){
+  return `<div class="scores">${S.players.map(pl=>`<div class="srow"><span class="dot" style="background:${pl.color}"></span><span style="width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(pl.name)}</span><span class="bar"><i style="width:${Math.min(100,pl.pos/DATA.finish*100)}%"></i></span><b style="width:44px;text-align:right">${Math.min(pl.pos,DATA.finish)}/${DATA.finish}</b></div>`).join("")}</div>`;
+}
+function render(){
+  if(S.ended) return renderEnd();
+  const pl=P(); let side="";
+  const head=`<div class="turn"><span class="dot" style="background:${pl.color}"></span>${esc(pl.name)} is aan de beurt</div>`;
+  if(S.phase==="choose"){
+    side=`${S.msg?`<div class="msg">${S.msg}</div>`:""}<p class="hint">Kies je niveau. Een goed antwoord brengt je zoveel vakjes verder.</p>
+    <div class="levels">${["K","V","T"].map(l=>`<button class="lvl ${l}" type="button" data-l="${l}"><span>${DATA.niv[l][0]}<small>${{K:"begrip of feit noemen",V:"uitleggen hoe of waarom",T:"een nieuwe situatie verklaren"}[l]}</small></span><span class="steps">+${DATA.niv[l][1]}</span></button>`).join("")}</div>`;
+  } else if(S.phase==="question"||S.phase==="judge"){
+    const c=S.card; const l=c.id[0];
+    side=`<div class="qcard ${l}"><div class="head"><span>${DATA.niv[l][0]} · +${DATA.niv[l][1]}</span><span>${c.id} · ${c.syl}</span></div>
+      <div class="q">${esc(c.q)}</div>${S.phase==="judge"?`<div class="a"><b>Antwoord:</b> ${esc(c.a)}</div>`:""}</div>`;
+    if(S.phase==="question") side+=`<p class="hint">Lees hardop voor. Denk 10 tellen na en antwoord hardop. De anderen: duim omhoog of omlaag? Daarna drukt een ander op de knop.</p><button class="btn" type="button" id="reveal">Toon antwoord</button>`;
+    else side+=`<p class="hint">Beoordeel samen: staat de kern van het antwoord erin?</p><div class="judge"><button class="btn good" type="button" id="ok">✔ Goed</button><button class="btn bad" type="button" id="no">✘ Fout</button></div>
+      <label class="flag"><input type="checkbox" id="flag"> Twijfel: deze vraag willen we straks bespreken</label>`;
+  } else if(S.phase==="begrip"){
+    const sp=DATA.specials[pl.pos]; const isU=sp&&sp[0]==="uitleg";
+    side=`<div class="msg">${sp[1]} <b>${sp[2]}</b> ${esc(sp[3])}</div><p class="hint">Alleen ${esc(pl.name)} kijkt naar het scherm. De anderen kijken weg!</p><button class="btn" type="button" id="showB">Toon begrip</button>`;
+    if(S.showB){const b=S.card; side=`<div class="msg">${sp[1]} <b>${sp[2]}</b></div><div class="qcard B"><div class="head"><span>Begrip</span><span>${b.id} · ${b.syl}</span></div><div class="q" style="font-size:30px">${esc(b.term)}</div>${isU?`<div class="a" style="border-color:var(--bad);background:#FCECEA;color:#7B1F15">Verboden woorden: <span class="forbid">${b.forbid.map(esc).join(", ")}</span> en het begrip zelf</div>`:`<div class="a" style="border-color:var(--slate);background:var(--greenbg);color:var(--slate)">Teken op papier of op het bord. Geen letters of cijfers!</div>`}</div>
+      <button class="btn" style="margin-top:12px" type="button" id="startCD">Verberg en start 60 seconden</button>`;}
+  } else if(S.phase==="countdown"){
+    side=`<div class="msg">Raden maar!</div><div class="countdown" id="cd">${S.cd}</div><p class="hint">Is het geraden? Druk dan op de naam van de rader.</p>
+      <div class="row">${S.players.map((o,k)=>k===S.cur?"":`<button class="btn small" type="button" style="background:${o.color}" data-g="${k}">${esc(o.name)}</button>`).join("")}</div>
+      <div class="row" style="margin-top:10px"><button class="btn bad small" type="button" id="noGuess">Niet geraden</button></div>`;
+  }
+  app.innerHTML=`<div class="game"><div class="panel">${boardSVG()}</div><div class="panel noprint">${head}${side}${scoresHTML()}<div class="log">${S.log.slice(-2).map(esc).join("<br>")}</div></div></div>`;
+  document.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>{S.lvl=b.dataset.l;S.card=draw(S.lvl);S.phase="question";S.msg="";render();});
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f;};
+  on("reveal",()=>{S.phase="judge";render();});
+  on("ok",()=>judge(true)); on("no",()=>judge(false));
+  on("showB",()=>{S.showB=true;render();});
+  on("startCD",()=>{S.phase="countdown";S.cd=60;render();clearInterval(window._cd);window._cd=setInterval(()=>{S.cd--;const e=$("#cd");if(e)e.textContent=Math.max(0,S.cd);if(S.cd<=0)clearInterval(window._cd);},1000);});
+  on("noGuess",()=>{clearInterval(window._cd);S.log.push(`${P().name}: begrip niet geraden.`);nextTurn("Niet geraden. Volgende speler.");});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{clearInterval(window._cd);const g=S.players[+b.dataset.g];
+    move(P(),1);move(g,1);S.log.push(`${P().name} en ${g.name}: begrip geraden, allebei +1.`);
+    if(checkWin())return; nextTurn(`Geraden! ${esc(P().name)} en ${esc(g.name)} gaan 1 vakje vooruit.`);});
+}
+function move(pl,d){pl.pos=Math.max(0,Math.min(DATA.finish,pl.pos+d));}
+function judge(ok){
+  const pl=P(),c=S.card,st=pl.stats[c.syl];st[1]++;
+  const flagged=$("#flag")&&$("#flag").checked;
+  if(flagged) pl.flag.push(c.id);
+  if(!ok){pl.bad.push(c.id);S.log.push(`${pl.name}: ${c.id} fout.`);return nextTurn(`Helaas, ${esc(pl.name)} blijft staan.`);}
+  st[0]++; const steps=DATA.niv[c.id[0]][1]; move(pl,steps); S.log.push(`${pl.name}: ${c.id} goed, +${steps}.`);
+  if(checkWin())return;
+  special(`Goed! ${esc(pl.name)} gaat ${steps} vakje${steps>1?"s":""} vooruit naar vakje ${pl.pos}.`);
+}
+function special(msg){
+  const pl=P(),sp=DATA.specials[pl.pos];
+  if(!sp) return nextTurn(msg);
+  const [kind,ic,title,txt]=sp;
+  if(kind==="vooruit"){move(pl,1);if(checkWin())return;return nextTurn(`${msg}<br>${ic} <b>${title}</b>: ${txt}`);}
+  if(kind==="terug"){move(pl,-1);return nextTurn(`${msg}<br>${ic} <b>${title}</b>: ${txt}`);}
+  if(kind==="beving"){S.players.forEach(o=>{if(o!==pl)move(o,-1);});return nextTurn(`${msg}<br>${ic} <b>${title}</b> ${txt}`);}
+  S.phase="begrip";S.showB=false;S.card=draw("B");render();
+}
+function checkWin(){if(P().pos>=DATA.finish){S.winner=S.cur;finish();return true;}return false;}
+function nextTurn(msg){
+  S.cur=(S.cur+1)%S.players.length;S.phase="choose";S.card=null;S.showB=false;S.msg=msg||"";
+  if(S.timeUp) return finish();
+  render();
+}
+function finish(){S.ended=true;clearInterval(window._cd);render();}
+function renderEnd(){
+  const order=S.players.map((p,k)=>({...p,k})).sort((a,b)=>b.pos-a.pos);
+  const win=S.winner!=null?S.players[S.winner]:order[0];
+  const all=DATA.cards.reduce((m,c)=>(m[c.id]=c,m),{});
+  const rows=[];S.players.forEach(p=>{[...new Set([...p.bad,...p.flag])].forEach(id=>rows.push({p,c:all[id],bad:p.bad.includes(id),flag:p.flag.includes(id)}));});
+  const pct=(s)=>s[1]?`${s[0]}/${s[1]}`:"–";
+  app.innerHTML=`<div class="panel">
+    <h1>${S.winner!=null?`🌋 ${esc(win.name)} is terug in de mantel en wint!`:`⏱ De tijd is om. ${esc(win.name)} is het verst gekomen!`}</h1>
+    <h2 style="margin-top:18px">Zelfevaluatie: hoeveel vragen goed per syllabusonderdeel?</h2>
+    <table><tr><th>Speler</th><th>Vakje</th><th>${DATA.syl["7a1"]}</th><th>${DATA.syl["7a2"]}</th><th>${DATA.syl["7a3"]}</th></tr>
+    ${order.map(p=>`<tr><td><span class="dot" style="display:inline-block;vertical-align:middle;background:${p.color}"></span> ${esc(p.name)}</td><td>${Math.min(p.pos,DATA.finish)}</td><td>${pct(p.stats["7a1"])}</td><td>${pct(p.stats["7a2"])}</td><td>${pct(p.stats["7a3"])}</td></tr>`).join("")}</table>
+    <p class="hint">Schrijf in je schrift: bij welk onderdeel had jij de meeste fouten? Dat herhaal je eerst.</p>
+    <h2 style="margin-top:18px">Fout of twijfel: deze vragen bespreken we</h2>
+    ${rows.length?`<table><tr><th>Kaart</th><th>Vraag en antwoord</th><th>Speler</th></tr>${rows.map(r=>`<tr><td><span class="tag ${r.c.id[0]}">${r.c.id}</span><br><small>${r.c.syl}</small></td><td>${esc(r.c.q)}<div class="ans">${esc(r.c.a)}</div></td><td>${esc(r.p.name)}<br><small>${r.bad?"fout":""}${r.bad&&r.flag?" · ":""}${r.flag?"twijfel":""}</small></td></tr>`).join("")}</table>`:`<p>Geen foute of twijfelvragen. Sterk!</p>`}
+    <div class="row noprint" style="margin-top:18px"><button class="btn" type="button" onclick="setup()">Nieuw spel</button><button class="btn ghost" type="button" onclick="window.print()">Afdrukken</button></div>
+  </div>`;
+  $("#stopBtn").hidden=true;$("#timer").hidden=true;clearInterval(window._tick);
+}
+function openRules(){$("#rules").classList.add("show");}
+$("#rulesBtn").onclick=openRules;
+$("#rules").addEventListener("click",e=>{if(e.target.id==="rules"||e.target.hasAttribute("data-close"))$("#rules").classList.remove("show");});
+$("#stopBtn").onclick=()=>{if(S&&!S.ended&&confirm("Spel stoppen en de uitslag tonen?"))finish();};
+setup();
+</script>
+</body>
+</html>
